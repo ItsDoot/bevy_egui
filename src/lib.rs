@@ -170,9 +170,9 @@ pub use egui;
 use crate::input::*;
 #[cfg(target_arch = "wasm32")]
 use crate::text_agent::{
-    install_text_agent_system, is_mobile_safari, process_safari_virtual_keyboard_system,
-    write_text_agent_channel_events_system, SafariVirtualKeyboardTouchState, TextAgentChannel,
-    VirtualTouchInfo,
+    SafariVirtualKeyboardTouchState, TextAgentChannel, VirtualTouchInfo, install_text_agent_system,
+    is_mobile_safari, process_safari_virtual_keyboard_system,
+    write_text_agent_channel_events_system,
 };
 #[cfg(all(
     feature = "manage_clipboard",
@@ -181,7 +181,9 @@ use crate::text_agent::{
 use arboard::Clipboard;
 use bevy_app::prelude::*;
 #[cfg(feature = "render")]
-use bevy_asset::{load_internal_asset, AssetEvent, AssetId, Assets, Handle};
+use bevy_asset::{AssetEvent, AssetId, Assets, Handle, load_internal_asset};
+#[cfg(feature = "picking")]
+use bevy_camera::NormalizedRenderTarget;
 use bevy_derive::{Deref, DerefMut};
 use bevy_ecs::{
     prelude::*,
@@ -203,13 +205,11 @@ use bevy_picking::{
 use bevy_platform::collections::HashMap;
 use bevy_platform::collections::HashSet;
 use bevy_reflect::Reflect;
-#[cfg(feature = "picking")]
-use bevy_render::camera::NormalizedRenderTarget;
 #[cfg(feature = "render")]
 use bevy_render::{
+    ExtractSchedule, Render, RenderApp, RenderSystems,
     extract_resource::{ExtractResource, ExtractResourcePlugin},
     render_resource::SpecializedRenderPipelines,
-    ExtractSchedule, Render, RenderApp, RenderSystems,
 };
 use bevy_window::CursorIcon;
 use output::process_output_system;
@@ -696,18 +696,16 @@ impl EguiContexts<'_, '_> {
     #[inline]
     pub fn ctx_mut(&mut self) -> Result<&mut egui::Context, QuerySingleError> {
         self.q.iter_mut().fold(
-            Err(QuerySingleError::NoEntities(bevy_utils::prelude::DebugName::type_name::<
-                EguiContextsPrimaryQuery,
-            >())),
+            Err(QuerySingleError::NoEntities(
+                bevy_utils::prelude::DebugName::type_name::<EguiContextsPrimaryQuery>(),
+            )),
             |result, (ctx, primary)| match (&result, primary) {
                 (Err(QuerySingleError::MultipleEntities(_)), _) => result,
                 (Err(QuerySingleError::NoEntities(_)), Some(_)) => Ok(ctx.into_inner().get_mut()),
                 (Err(QuerySingleError::NoEntities(_)), None) => result,
-                (Ok(_), Some(_)) => {
-                    Err(QuerySingleError::MultipleEntities(bevy_utils::prelude::DebugName::type_name::<
-                        EguiContextsPrimaryQuery,
-                    >()))
-                }
+                (Ok(_), Some(_)) => Err(QuerySingleError::MultipleEntities(
+                    bevy_utils::prelude::DebugName::type_name::<EguiContextsPrimaryQuery>(),
+                )),
                 (Ok(_), None) => result,
             },
         )
@@ -1180,7 +1178,9 @@ impl Plugin for EguiPlugin {
         if app.is_plugin_added::<bevy_picking::PickingPlugin>() {
             app.add_systems(PostUpdate, capture_pointer_input_system);
         } else {
-            log::warn!("The `bevy_egui/picking` feature is enabled, but `PickingPlugin` is not added (if you use Bevy's `DefaultPlugins`, make sure the `bevy/bevy_picking` feature is enabled too)");
+            log::warn!(
+                "The `bevy_egui/picking` feature is enabled, but `PickingPlugin` is not added (if you use Bevy's `DefaultPlugins`, make sure the `bevy/bevy_picking` feature is enabled too)"
+            );
         }
 
         #[cfg(feature = "render")]
@@ -1208,7 +1208,7 @@ impl Plugin for EguiPlugin {
                 app,
                 render::EGUI_SHADER_HANDLE,
                 "render/egui.wgsl",
-                bevy_render::render_resource::Shader::from_wgsl
+                bevy_shader::Shader::from_wgsl
             );
 
             let Some(render_app) = app.get_sub_app_mut(RenderApp) else {
@@ -1357,7 +1357,9 @@ impl Plugin for EguiPlugin {
                     }
                 }
             } else {
-                log::debug!("bevy_ui feature is enabled, but bevy_ui::UiPlugin is disabled, not applying configured rendering order")
+                log::debug!(
+                    "bevy_ui feature is enabled, but bevy_ui::UiPlugin is disabled, not applying configured rendering order"
+                )
             }
         }
     }
@@ -1390,7 +1392,7 @@ pub struct EguiManagedTexture {
 #[cfg(feature = "render")]
 pub fn setup_primary_egui_context_system(
     mut commands: Commands,
-    new_cameras: Query<(Entity, Option<&EguiContext>), Added<bevy_render::camera::Camera>>,
+    new_cameras: Query<(Entity, Option<&EguiContext>), Added<bevy_camera::Camera>>,
     #[cfg(feature = "accesskit_placeholder")] adapters: Option<
         NonSend<bevy_winit::accessibility::AccessKitAdapters>,
     >,
@@ -1539,7 +1541,7 @@ pub fn capture_pointer_input_system(
         Entity,
         &mut EguiContext,
         &EguiContextSettings,
-        &bevy_render::camera::Camera,
+        &bevy_camera::Camera,
     )>,
     mut output: EventWriter<PointerHits>,
     window_to_egui_context_map: Res<WindowToEguiContextMap>,
@@ -1661,7 +1663,9 @@ pub fn free_egui_textures_system(
     }
 
     for image_event in image_events.read() {
-        if let AssetEvent::Removed { id } = image_event && let AssetId::Uuid { uuid } = id {
+        if let AssetEvent::Removed { id } = image_event
+            && let AssetId::Uuid { uuid } = id
+        {
             egui_user_textures.remove_image(&Handle::Uuid(*uuid, std::marker::PhantomData));
         }
     }
@@ -1732,7 +1736,7 @@ pub struct UpdateUiSizeAndScaleQuery {
     ctx: &'static mut EguiContext,
     egui_input: &'static mut EguiInput,
     egui_settings: &'static EguiContextSettings,
-    camera: &'static bevy_render::camera::Camera,
+    camera: &'static bevy_camera::Camera,
 }
 
 #[cfg(feature = "render")]
@@ -1844,11 +1848,11 @@ pub fn run_egui_context_pass_loop_system(world: &mut World) {
         })
         .collect();
 
-    for (entity, ctx, input, EguiMultipassSchedule(multipass_schedule)) in
-        &mut multipass_contexts
-    {
+    for (entity, ctx, input, EguiMultipassSchedule(multipass_schedule)) in &mut multipass_contexts {
         if !used_schedules.insert(*multipass_schedule) {
-            panic!("Each Egui context running in the multi-pass mode must have a unique schedule (attempted to reuse schedule {multipass_schedule:?})");
+            panic!(
+                "Each Egui context running in the multi-pass mode must have a unique schedule (attempted to reuse schedule {multipass_schedule:?})"
+            );
         }
 
         let output = ctx.run(input.take(), |_| {

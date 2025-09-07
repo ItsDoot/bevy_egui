@@ -79,38 +79,40 @@ required-features = ["render"]
 
 [dependencies]
 egui = { version = "0.32", default-features = false }
-bevy_a11y = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b", optional = true }
-bevy_app = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b" }
-bevy_camera = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b" }
-bevy_derive = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b" }
-bevy_ecs = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b" }
-bevy_input = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b" }
-bevy_log = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b" }
-bevy_math = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b" }
-bevy_platform = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b" }
-bevy_reflect = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b" }
-bevy_time = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b" }
-bevy_ui_render = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b", optional = true }
-bevy_window = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b" }
-bevy_winit = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b" }
-bevy_utils = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b" }
+bevy_a11y = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game", optional = true }
+bevy_app = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game" }
+bevy_camera = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game" }
+bevy_derive = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game" }
+bevy_ecs = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game" }
+bevy_input = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game" }
+bevy_log = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game" }
+bevy_math = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game" }
+bevy_mesh = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game" }
+bevy_platform = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game" }
+bevy_reflect = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game" }
+bevy_shader = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game" }
+bevy_time = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game" }
+bevy_ui_render = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game", optional = true }
+bevy_window = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game" }
+bevy_winit = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game" }
+bevy_utils = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game" }
 
 # `open_url` feature
 webbrowser = { version = "1.0.1", optional = true }
 
 # `render` feature
 bytemuck = { version = "1", optional = true }
-bevy_asset = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b", optional = true }
-bevy_core_pipeline = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b", optional = true }
-bevy_image = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b", features = ["zstd_rust"], optional = true }
-bevy_render = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b", optional = true }
-bevy_tasks = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b", optional = true }
-bevy_transform = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b", optional = true }
-encase = { version = "0.10", optional = true }
+bevy_asset = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game", optional = true }
+bevy_core_pipeline = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game", optional = true }
+bevy_image = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game", features = ["zstd_rust"], optional = true }
+bevy_render = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game", optional = true }
+bevy_tasks = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game", optional = true }
+bevy_transform = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game", optional = true }
+encase = { version = "0.11.2", optional = true }
 wgpu-types = { version = "26.0", optional = true }
 
 # `picking` feature
-bevy_picking = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b", optional = true, features = ["bevy_mesh_picking_backend"] }
+bevy_picking = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game", optional = true, features = ["bevy_mesh_picking_backend"] }
 
 # `manage_clipboard` feature
 [target.'cfg(not(any(target_arch = "wasm32", target_os = "android")))'.dependencies]
@@ -119,7 +121,7 @@ thread_local = { version = "1.1.0", optional = true }
 
 [dev-dependencies]
 version-sync = "0.9.5"
-bevy = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", rev = "005c54b", default-features = false, features = [
+bevy = { version = "0.17.0-dev", git = "https://github.com/ItsDoot/bevy.git", branch = "game", default-features = false, features = [
     "accesskit_unix",
     "bevy_log",
     "bevy_asset",

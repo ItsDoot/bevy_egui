@@ -1,9 +1,9 @@
 use crate::{
-    helpers,
+    EguiContext, helpers,
     input::{EguiContextPointerPosition, HoveredNonWindowEguiContext},
-    EguiContext,
 };
 use bevy_asset::Assets;
+use bevy_camera::{Camera, NormalizedRenderTarget};
 use bevy_ecs::{
     change_detection::Res,
     component::Component,
@@ -13,15 +13,12 @@ use bevy_ecs::{
     prelude::{AnyOf, Commands, Query, With},
 };
 use bevy_math::{Ray3d, Vec2};
+use bevy_mesh::{Indices, Mesh, Mesh2d, Mesh3d, VertexAttributeValues};
 use bevy_picking::{
+    Pickable,
     events::{Move, Out, Over, Pointer},
     mesh_picking::ray_cast::RayMeshHit,
     prelude::{MeshRayCast, MeshRayCastSettings, RayCastVisibility},
-    Pickable,
-};
-use bevy_render::{
-    camera::{Camera, NormalizedRenderTarget},
-    mesh::{Indices, Mesh, Mesh2d, Mesh3d, VertexAttributeValues},
 };
 use bevy_transform::components::GlobalTransform;
 use bevy_window::PrimaryWindow;
@@ -67,14 +64,16 @@ pub fn handle_move_system(
     ) else {
         return Ok(());
     };
-    let &[(
-        hit_entity,
-        RayMeshHit {
-            triangle_index: Some(triangle_index),
-            barycentric_coords,
-            ..
-        },
-    )] = mesh_ray_cast.cast_ray(ray, &settings)
+    let &[
+        (
+            hit_entity,
+            RayMeshHit {
+                triangle_index: Some(triangle_index),
+                barycentric_coords,
+                ..
+            },
+        ),
+    ] = mesh_ray_cast.cast_ray(ray, &settings)
     else {
         return Ok(());
     };
@@ -96,7 +95,7 @@ pub fn handle_move_system(
     if mesh.primitive_topology() != PrimitiveTopology::TriangleList {
         panic!(
             "Unexpected primitive topology for a picked mesh ({:?}): {:?}",
-            trigger.target(),
+            trigger.entity(),
             mesh.primitive_topology()
         );
     }
@@ -139,7 +138,7 @@ pub fn handle_over_system(
     pickable_egui_context_query: Query<&PickableEguiContext>,
     mut commands: Commands,
 ) {
-    if let Ok(&PickableEguiContext(context)) = pickable_egui_context_query.get(trigger.target()) {
+    if let Ok(&PickableEguiContext(context)) = pickable_egui_context_query.get(trigger.entity()) {
         commands.insert_resource(HoveredNonWindowEguiContext(context));
     }
 }
@@ -151,7 +150,7 @@ pub fn handle_out_system(
     mut commands: Commands,
     hovered_non_window_egui_context: Option<Res<HoveredNonWindowEguiContext>>,
 ) {
-    if let Ok(&PickableEguiContext(context)) = pickable_egui_context_query.get(trigger.target()) {
+    if let Ok(&PickableEguiContext(context)) = pickable_egui_context_query.get(trigger.entity()) {
         if hovered_non_window_egui_context
             .as_deref()
             .is_some_and(|&HoveredNonWindowEguiContext(hovered_context)| hovered_context == context)

@@ -1,15 +1,15 @@
 #[cfg(target_arch = "wasm32")]
 use crate::text_agent::{is_mobile_safari, update_text_agent};
 use crate::{
-    helpers::{vec2_into_egui_pos2, QueryHelper},
     EguiContext, EguiContextSettings, EguiGlobalSettings, EguiInput, EguiOutput,
+    helpers::{QueryHelper, vec2_into_egui_pos2},
 };
 use bevy_ecs::{event::EventIterator, prelude::*, system::SystemParam};
 use bevy_input::{
+    ButtonInput, ButtonState,
     keyboard::{Key, KeyCode, KeyboardFocusLost, KeyboardInput},
     mouse::{MouseButton, MouseButtonInput, MouseScrollUnit, MouseWheel},
     touch::TouchInput,
-    ButtonInput, ButtonState,
 };
 use bevy_log::{self as log};
 use bevy_time::{Real, Time};
@@ -166,15 +166,13 @@ impl WindowToEguiContextMap {
     /// Adds a context to the map on creation.
     pub fn on_egui_context_added_system(
         mut res: ResMut<Self>,
-        added_contexts: Query<
-            (Entity, &bevy_render::camera::Camera, &mut EguiContext),
-            Added<EguiContext>,
-        >,
+        added_contexts: Query<(Entity, &bevy_camera::Camera, &mut EguiContext), Added<EguiContext>>,
         primary_window: Query<Entity, With<bevy_window::PrimaryWindow>>,
         event_loop_proxy: Res<bevy_winit::EventLoopProxyWrapper<bevy_winit::WakeUp>>,
     ) {
         for (egui_context_entity, camera, mut egui_context) in added_contexts {
-            if let bevy_camera::RenderTarget::Window(window_ref) = camera.target && let Some(window_ref) = window_ref.normalize(primary_window.single().ok())
+            if let bevy_camera::RenderTarget::Window(window_ref) = camera.target
+                && let Some(window_ref) = window_ref.normalize(primary_window.single().ok())
             {
                 res.window_to_contexts
                     .entry(window_ref.entity())
@@ -231,7 +229,9 @@ pub struct EguiContextsEventIterator<'a, E: BufferedEvent, F> {
     map: &'a WindowToEguiContextMap,
 }
 
-impl<'a, E: BufferedEvent, F: FnMut(&'a E) -> Entity> Iterator for EguiContextsEventIterator<'a, E, F> {
+impl<'a, E: BufferedEvent, F: FnMut(&'a E) -> Entity> Iterator
+    for EguiContextsEventIterator<'a, E, F>
+{
     type Item = (&'a E, Entity);
 
     fn next(&mut self) -> Option<Self::Item> {
